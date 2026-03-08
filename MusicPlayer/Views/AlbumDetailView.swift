@@ -15,6 +15,7 @@ struct AlbumDetailView: View {
                 HStack(alignment: .top, spacing: 24) {
                     artworkHero
                         .frame(width: 220, height: 220)
+                        .clipped()
                         .cornerRadius(12)
                         .shadow(color: .black.opacity(0.6), radius: 20, y: 8)
 
@@ -29,13 +30,15 @@ struct AlbumDetailView: View {
                             .font(.caption)
                             .foregroundStyle(.tertiary)
                         Spacer(minLength: 0)
-                        Button("Play Album") {
+                        Button {
                             playerService.load(tracks: album.sortedTracks, startingAt: 0)
                             playerService.play()
                             onDismiss()
+                        } label: {
+                            Text("Play Album")
+                                .foregroundStyle(.black)
                         }
                         .buttonStyle(.borderedProminent)
-                        .foregroundStyle(.black)
                     }
                     .frame(maxWidth: .infinity, minHeight: 220, maxHeight: 220, alignment: .topLeading)
                 }

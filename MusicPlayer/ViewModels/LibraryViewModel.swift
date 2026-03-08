@@ -13,6 +13,7 @@ final class LibraryViewModel {
     var tracks: [Track] = []
     var isScanning: Bool = false
     var scanError: Error? = nil
+    private(set) var currentFolder: URL? = nil
 
     private let scanner = LibraryScanner()
 
@@ -20,6 +21,7 @@ final class LibraryViewModel {
 
     @MainActor
     func scan(folder: URL) async {
+        currentFolder = folder
         isScanning = true
         tracks = []
         scanError = nil
@@ -27,6 +29,24 @@ final class LibraryViewModel {
         for await batch in scanner.stream(folder: folder) {
             tracks.append(contentsOf: batch)
         }
+        let snapshot = tracks
+        Task.detached(priority: .background) {
+            LibraryCache.save(tracks: snapshot, folder: folder)
+        }
+    }
+
+    @MainActor
+    func refresh() async {
+        guard let folder = currentFolder else { return }
+        await scan(folder: folder)
+    }
+
+    @MainActor
+    func loadCached(folder: URL) -> Bool {
+        guard let cached = LibraryCache.load(folder: folder) else { return false }
+        currentFolder = folder
+        tracks = cached
+        return true
     }
 
     // MARK: - Sorting

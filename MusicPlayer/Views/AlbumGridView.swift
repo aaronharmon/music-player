@@ -12,10 +12,15 @@ struct AlbumGridView: View {
             ScrollView {
                 LazyVGrid(columns: columns, spacing: 16) {
                     ForEach(libraryVM.albums) { album in
-                        AlbumCardView(album: album, onPlay: {
-                            playerService.load(tracks: album.sortedTracks, startingAt: 0)
-                            playerService.play()
-                        })
+                        AlbumCardView(
+                            album: album,
+                            isPlaying: isAlbumPlaying(album),
+                            onPlay: {
+                                playerService.load(tracks: album.sortedTracks, startingAt: 0)
+                                playerService.play()
+                            },
+                            onPause: { playerService.pause() }
+                        )
                         .onTapGesture { detailAlbum = album }
                         .contextMenu {
                             Button("Play Now") {
@@ -45,11 +50,20 @@ struct AlbumGridView: View {
         }
         .animation(.easeInOut(duration: 0.18), value: detailAlbum?.id)
     }
+
+    private func isAlbumPlaying(_ album: Album) -> Bool {
+        guard playerService.isPlaying,
+              let track = playerService.currentTrack else { return false }
+        return track.album.localizedCaseInsensitiveCompare(album.title) == .orderedSame &&
+               track.albumArtist.localizedCaseInsensitiveCompare(album.artist) == .orderedSame
+    }
 }
 
 struct AlbumCardView: View {
     let album: Album
+    let isPlaying: Bool
     let onPlay: () -> Void
+    let onPause: () -> Void
     @State private var isHovered = false
 
     var body: some View {
@@ -59,12 +73,12 @@ struct AlbumCardView: View {
                     .frame(width: 160, height: 160)
                     .shadow(color: .black.opacity(0.5), radius: 8, y: 4)
 
-                Button(action: onPlay) {
+                Button(action: isPlaying ? onPause : onPlay) {
                     ZStack {
                         Circle()
                             .fill(Color.black.opacity(0.5))
                             .frame(width: 52, height: 52)
-                        Image(systemName: "play.fill")
+                        Image(systemName: isPlaying ? "pause.fill" : "play.fill")
                             .font(.system(size: 22))
                             .foregroundStyle(.white)
                     }
