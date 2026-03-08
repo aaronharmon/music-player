@@ -1,0 +1,50 @@
+name: MusicPlayer
+options:
+  bundleIdPrefix: com.aaronharmon
+  deploymentTarget:
+    macOS: "14.0"
+  xcodeVersion: "15.0"
+  generateEmptyDirectories: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    ENABLE_HARDENED_RUNTIME: YES
+
+targets:
+  MusicPlayer:
+    type: application
+    platform: macOS
+    sources:
+      - path: MusicPlayer
+        excludes:
+          - "**/.DS_Store"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.aaronharmon.MusicPlayer
+        PRODUCT_NAME: MusicPlayer
+        INFOPLIST_FILE: MusicPlayer/Resources/Info.plist
+        CODE_SIGN_ENTITLEMENTS: MusicPlayer/Resources/MusicPlayer.entitlements
+        SWIFT_EMIT_LOC_STRINGS: YES
+    entitlements:
+      path: MusicPlayer/Resources/MusicPlayer.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.files.user-selected.read-write: true
+
+  MusicPlayerTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: MusicPlayerTests
+        excludes:
+          - "**/.DS_Store"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.aaronharmon.MusicPlayerTests
+        BUNDLE_LOADER: "$(TEST_HOST)"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/MusicPlayer.app/Contents/MacOS/MusicPlayer"
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: MusicPlayer
